@@ -1,0 +1,14 @@
+.requests_table td, .requests_table th {
+  border: 1px solid gray;
+  padding: 5px;
+  vertical-align: top;
+}
+
+.requests_table {
+  border-collapse: collapse;
+}
+
+.warning {
+  color: orange;
+  font-weight: bold;
+}

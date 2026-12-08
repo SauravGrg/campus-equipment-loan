@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { openDB } from "@/lib/db";
-import { Equipment, LoanRequestInput } from "@/lib/types";
+import { Equipment, LoanRequest, LoanRequestInput } from "@/lib/types";
 
 // Make a random trackign code like "EQ-7KQ2MX7"
 function makeTrackingCode(): string {
@@ -28,15 +28,57 @@ export async function createRequest(request: LoanRequestInput) {
     const trackingCode = makeTrackingCode();
     const now = new Date().toISOString();
 
-    await db.run(`INSERT INTO loan_requests (tracking_code, requester_name, requester_email, department,
-    equipment_id, quantity, purpose, start_date, end_date, status, created_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-    [trackingCode, request.requester_name, request.requester_email, request.department,
-     request.equipment_id, request.quantity, request.purpose, request.start_date, request.end_date,
-     "pending", now]);
+    await db.run(`
+        INSERT INTO loan_requests (tracking_code, requester_name, requester_email, department,equipment_id, quantity, purpose, start_date, end_date, status, created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+        [trackingCode, request.requester_name, request.requester_email, request.department, request.equipment_id, request.quantity, request.purpose, request.start_date, request.end_date,
+        "pending", now]);
 
-     // The Coordinator's page lists pending requests, so refresh it
-     revalidatePath('/coordinator');
+    // The Coordinator's page lists pending requests, so refresh it
+    revalidatePath('/coordinator');
+     // Make sure the tracking page for this code is built fresh
+    revalidatePath(`/track/${trackingCode}`);
 
      return trackingCode;
+}
+
+// Approved a pending request
+export async function approveRequest(id: number, formData: FormData)
+{
+    const note = String(formData.get("note") || "").trim();
+
+    const db = await openDB();
+    const request: LoanRequest | undefined = await db.get("SELECT * FROM loan_requests WHERE id = ?", [id]);
+
+    // Only a pending request can be approved
+    if (!request || request.status !== "pending") {
+        return;
+    }
+
+    await db.run(`UPDATE loan_requests SET status = ?, decision_note = ?, decided_at = ? WHERE id = ?`,
+                ["approved", note === "" ? null : note, new Date().toISOString(), id]);
+
+    revalidatePath('/coordinator');
+    revalidatePath('/depot');
+    revalidatePath(`/track/${request.tracking_code}`);
+}
+
+// Deny a pending request. Reason required
+export async function denyRequest(id: number, formData: FormData) {
+    const note = String(formData.get("note") || "").trim();
+
+    const db = await openDB();
+    const request: LoanRequest | undefined = await db.get("SELECT * FROM loan_requests WHERE id = ?", [id]);
+
+    // Only a pending request can be denied, and it needs a reason
+    if (!request || request.status !== "pending" || note === "")
+    {
+        return;
+    }
+
+    await db.run("UPDATE loan_requests SET status = ?, decision_note = ?, decided_at = ? WHERE id = ?",
+               ["denied", note, new Date().toISOString(), id]);
+
+    revalidatePath('/coordinator');
+    revalidatePath(`/track/${request.tracking_code}`);
 }
