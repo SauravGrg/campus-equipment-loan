@@ -1,0 +1,14 @@
+.depot_table td, .depot_table th {
+  border: 1px solid gray;
+  padding: 5px;
+  vertical-align: top;
+}
+
+.depot_table {
+  border-collapse: collapse;
+}
+
+.overdue {
+  color: red;
+  font-weight: bold;
+}

@@ -82,3 +82,43 @@ export async function denyRequest(id: number, formData: FormData) {
     revalidatePath('/coordinator');
     revalidatePath(`/track/${request.tracking_code}`);
 }
+
+export async function markPickedUp(id: number) {
+    const db = await openDB();
+    const request: LoanRequest | undefined = await db.get("SELECT * FROM loan_requests WHERE id = ?", [id]);
+
+    // Only an approved request can be picked up
+    if (!request || request.status !== "approved")
+    {
+        return;
+    }
+
+    await db.run("UPDATE loan_requests SET status = ?, picked_up_at = ? WHERE id = ?",
+                ["picked_up", new Date().toISOString(), id]);
+
+    revalidatePath('/depot');
+    revalidatePath('/equipment');      // one less unit is available now
+    revalidatePath('/coordinator');    // conflicts may change
+    revalidatePath(`/track/${request.tracking_code}`);
+}
+
+// Mark a picked up request as returned
+export async function markReturned(id: number)
+{
+    const db = await openDB();
+    const request: LoanRequest | undefined = await db.get("SELECT * FROM loan_requests WHERE id = ?", [id]);
+
+    // Only a picked up request can be returned
+    if (!request || request.status !== "picked_up")
+    {
+        return;
+    }
+
+    await db.run("UPDATE loan_requests SET status = ?, returned_at = ? WHERE id = ?",
+                ["returned", new Date().toISOString(), id]);
+
+    revalidatePath('/depot');
+    revalidatePath('/equipment');      // the unit is available again
+    revalidatePath('/coordinator');    // conflicts may change
+    revalidatePath(`/track/${request.tracking_code}`);
+}
