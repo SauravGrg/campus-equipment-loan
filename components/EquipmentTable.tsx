@@ -32,6 +32,7 @@ export function EquipmentTable({ equipment, loans}: EquipmentTableProps)
                         <tr key={item.id}>
                             <td>{item.name}</td>
                             <td>{item.category}</td>
+                            <td>{item.description}</td>
                             <td>{item.total_quantity}</td>
                             <td>{item.total_quantity - checkedOut(item.id)}</td>
                         </tr>
