@@ -31,3 +31,9 @@ export interface Equipment {
 export type LoanRequestInput = Pick<LoanRequest,
   "requester_name" | "requester_email" | "department" | "equipment_id" |
   "quantity" | "purpose" | "start_date" | "end_date">;
+
+// 1 = API on, 0 = API off
+export interface Settings {
+  id: number;
+  api_enabled: number;         
+}

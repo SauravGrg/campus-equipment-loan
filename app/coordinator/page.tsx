@@ -2,6 +2,7 @@ import { openDB } from "@/lib/db";
 import { Equipment, LoanRequest } from "@/lib/types";
 import { approveRequest, denyRequest } from "@/components/actions";
 import styles from "./styles.module.css";
+import Link from "next/link";
 
 export default async function Coordinator() {
     const db = await openDB();
@@ -56,6 +57,7 @@ export default async function Coordinator() {
         <div>
             <h1>Coordinator - Pending Request</h1>
             <p>Review each request and approve or deny it. Conflicts are shown to help you decide.</p>
+            <p><Link href="/coordinator/settings">Settings (turn the API on or off)</Link></p>
 
             {pending.length === 0 && <p>There are no pending requests.</p>}
 

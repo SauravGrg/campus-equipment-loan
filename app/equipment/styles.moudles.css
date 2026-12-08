@@ -1,8 +1,0 @@
-.equipment_table td, .equipment_table th {
-    border: 1px solid black;
-    padding: 5px;
-}
-
-.equipment_table {
-    border-collapse: collapse;
-}

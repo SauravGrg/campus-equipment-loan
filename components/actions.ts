@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from 'next/navigation';
 import { openDB } from "@/lib/db";
 import { Equipment, LoanRequest, LoanRequestInput } from "@/lib/types";
+import { getSettings } from "@/lib/settings";
 
 // Make a random trackign code like "EQ-7KQ2MX7"
 function makeTrackingCode(): string {
@@ -130,4 +131,16 @@ export async function findRequest(formData: FormData)
 {
     const code = String(formData.get("code") || "").trim().toUpperCase();
     redirect(`/track/${code}`);
+}
+
+// Turn the API on or off
+export async function toggleApi()
+{
+  const settings = await getSettings();
+  const newValue = settings.api_enabled ? 0 : 1;
+
+  const db = await openDB();
+  await db.run("UPDATE settings SET api_enabled = ? WHERE id = 1", [newValue]);
+
+  revalidatePath('/coordinator/settings');
 }
