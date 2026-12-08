@@ -6,3 +6,15 @@
 .equipment_table {
   border-collapse: collapse;
 }
+
+/* Navigation bar */
+.nav ul {
+  list-style: none;
+  display: flex;
+  gap: 20px;
+  padding: 10px 0;
+}
+
+.active {
+  color: red;
+}

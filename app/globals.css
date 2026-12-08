@@ -38,8 +38,21 @@ body {
 }
 
 a {
-  color: inherit;
-  text-decoration: none;
+  color: #4ea1ff;
+  text-decoration: underline;
+}
+
+/* Space around the page, and room for bullet points */
+body {
+  padding: 10px 20px;
+}
+
+ul {
+  padding-left: 20px;
+}
+
+h2 {
+  margin-top: 15px;
 }
 
 @media (prefers-color-scheme: dark) {

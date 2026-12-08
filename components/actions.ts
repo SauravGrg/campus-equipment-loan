@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from "next/cache";
+import { redirect } from 'next/navigation';
 import { openDB } from "@/lib/db";
 import { Equipment, LoanRequest, LoanRequestInput } from "@/lib/types";
 
@@ -121,4 +122,12 @@ export async function markReturned(id: number)
     revalidatePath('/equipment');      // the unit is available again
     revalidatePath('/coordinator');    // conflicts may change
     revalidatePath(`/track/${request.tracking_code}`);
+}
+
+
+// Go to the tracking page for the code that was typed in
+export async function findRequest(formData: FormData)
+{
+    const code = String(formData.get("code") || "").trim().toUpperCase();
+    redirect(`/track/${code}`);
 }
