@@ -1,9 +1,18 @@
 import Link from "next/link";
 import { getSettings } from "@/lib/settings";
 import { toggleApi } from "@/components/actions";
+import { getUserRole } from "@/lib/auth";
+import { AccessDenied } from "@/components/AccessDenied";
 
 export default async function SettingsPage()
 {
+  // Only a Coordinator can see this page
+  const role = await getUserRole();
+  if (role !== "coordinator")
+  {
+    return <AccessDenied roleName="a Coordinator" />;
+  }
+  
   const settings = await getSettings();
 
   return (

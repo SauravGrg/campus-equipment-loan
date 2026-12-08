@@ -3,8 +3,18 @@ import { Equipment, LoanRequest } from "@/lib/types";
 import { approveRequest, denyRequest } from "@/components/actions";
 import styles from "./styles.module.css";
 import Link from "next/link";
+import { getUserRole } from "@/lib/auth";
+import { AccessDenied } from "@/components/AccessDenied";
 
 export default async function Coordinator() {
+
+    // Only a Coordinator can see this page
+    const role = await getUserRole();
+    if (role !== "coordinator")
+    {
+        return <AccessDenied roleName="a Coordinator" />;
+    }
+    
     const db = await openDB();
 
     // Request waiting for a decision 

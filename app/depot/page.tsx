@@ -2,8 +2,18 @@ import { openDB } from "@/lib/db";
 import { Equipment, LoanRequest } from "@/lib/types";
 import { markPickedUp, markReturned } from "@/components/actions";
 import styles from "./styles.module.css";
+import { getUserRole } from "@/lib/auth";
+import { AccessDenied } from "@/components/AccessDenied";
 
 export default async function DepotPage() {
+  
+  // Only Depot Staff can see this page
+  const role = await getUserRole();
+  if (role !== "depot")
+  {
+    return <AccessDenied roleName="Depot Staff" />;
+  }
+
     const db = await openDB();
 
     // Approved request waiting to be picked up

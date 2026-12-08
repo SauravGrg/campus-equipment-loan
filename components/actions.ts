@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { openDB } from "@/lib/db";
 import { Equipment, LoanRequest, LoanRequestInput } from "@/lib/types";
 import { getSettings } from "@/lib/settings";
+import { getUserRole } from "@/lib/auth";
 
 // Make a random trackign code like "EQ-7KQ2MX7"
 function makeTrackingCode(): string {
@@ -45,8 +46,14 @@ export async function createRequest(request: LoanRequestInput) {
 }
 
 // Approved a pending request
-export async function approveRequest(id: number, formData: FormData)
-{
+export async function approveRequest(id: number, formData: FormData) {
+
+    // Only a Coordinator can do this
+    if (await getUserRole() !== "coordinator")
+    {
+        return;
+    }
+
     const note = String(formData.get("note") || "").trim();
 
     const db = await openDB();
@@ -67,6 +74,13 @@ export async function approveRequest(id: number, formData: FormData)
 
 // Deny a pending request. Reason required
 export async function denyRequest(id: number, formData: FormData) {
+
+    // Only a Coordinator can do this
+    if (await getUserRole() !== "coordinator")
+    {
+        return;
+    }
+    
     const note = String(formData.get("note") || "").trim();
 
     const db = await openDB();
@@ -86,6 +100,13 @@ export async function denyRequest(id: number, formData: FormData) {
 }
 
 export async function markPickedUp(id: number) {
+
+    // Only Depot Staff can do this
+    if (await getUserRole() !== "depot")
+    {
+        return;
+    }
+
     const db = await openDB();
     const request: LoanRequest | undefined = await db.get("SELECT * FROM loan_requests WHERE id = ?", [id]);
 
@@ -107,6 +128,12 @@ export async function markPickedUp(id: number) {
 // Mark a picked up request as returned
 export async function markReturned(id: number)
 {
+    // Only Depot Staff can do this
+    if (await getUserRole() !== "depot")
+    {
+        return;
+    }
+
     const db = await openDB();
     const request: LoanRequest | undefined = await db.get("SELECT * FROM loan_requests WHERE id = ?", [id]);
 
@@ -134,13 +161,19 @@ export async function findRequest(formData: FormData)
 }
 
 // Turn the API on or off
-export async function toggleApi()
-{
-  const settings = await getSettings();
-  const newValue = settings.api_enabled ? 0 : 1;
+export async function toggleApi() {
 
-  const db = await openDB();
-  await db.run("UPDATE settings SET api_enabled = ? WHERE id = 1", [newValue]);
+    // Only a Coordinator can do this
+    if (await getUserRole() !== "coordinator")
+    {
+        return;
+    }
 
-  revalidatePath('/coordinator/settings');
+    const settings = await getSettings();
+    const newValue = settings.api_enabled ? 0 : 1;
+
+    const db = await openDB();
+    await db.run("UPDATE settings SET api_enabled = ? WHERE id = 1", [newValue]);
+
+    revalidatePath('/coordinator/settings');
 }
