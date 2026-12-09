@@ -24,7 +24,7 @@ export function EquipmentTable({ equipment, loans}: EquipmentTableProps)
     return (
         <table className={styles.equipment_table}>
             <thead>
-                <tr><th>Item</th><th>Category</th><th>Description</th><th>Total</th><th>Available now</th></tr>
+                <tr><th>Item</th><th>Category</th><th>Description</th><th className={styles.center}>Total</th><th>Available now</th></tr>
             </thead>
             <tbody>
                 {
@@ -33,8 +33,8 @@ export function EquipmentTable({ equipment, loans}: EquipmentTableProps)
                             <td>{item.name}</td>
                             <td>{item.category}</td>
                             <td>{item.description}</td>
-                            <td>{item.total_quantity}</td>
-                            <td>{item.total_quantity - checkedOut(item.id)}</td>
+                            <td className={styles.center}>{item.total_quantity}</td>
+                            <td className={styles.center}>{item.total_quantity - checkedOut(item.id)}</td>
                         </tr>
                     ))
                 }

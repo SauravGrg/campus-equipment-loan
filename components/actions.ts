@@ -176,4 +176,5 @@ export async function toggleApi() {
     await db.run("UPDATE settings SET api_enabled = ? WHERE id = 1", [newValue]);
 
     revalidatePath('/coordinator/settings');
+    revalidatePath('/coordinator');
 }

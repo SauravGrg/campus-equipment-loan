@@ -1,6 +1,7 @@
 import { openDB } from "@/lib/db";
 import { Equipment, LoanRequest } from "@/lib/types";
-import { approveRequest, denyRequest } from "@/components/actions";
+import { approveRequest, denyRequest, toggleApi } from "@/components/actions";
+import { getSettings } from "@/lib/settings";
 import styles from "./styles.module.css";
 import Link from "next/link";
 import { getUserRole } from "@/lib/auth";
@@ -31,6 +32,9 @@ export default async function Coordinator() {
     );
 
     const equipment: Equipment[] = await db.all("SELECT * FROM equipment");
+
+    // Current API on/off setting (shown on the right above the table)
+    const settings = await getSettings();
 
     const today = new Date().toLocaleDateString("en-CA");
 
@@ -65,9 +69,21 @@ export default async function Coordinator() {
 
     return (
         <div>
-            <h1>Coordinator - Pending Request</h1>
-            <p>Review each request and approve or deny it. Conflicts are shown to help you decide.</p>
-            <p><Link href="/coordinator/settings">Settings (turn the API on or off)</Link></p>
+            <div className={styles.top_row}>
+            <div>
+                <h1>Coordinator - Pending Requests</h1>
+                <p>Review each request and approve or deny it. Conflicts are shown to help you decide.</p>
+            </div>
+
+            {/* API on/off switch, on the right above the table */}
+            <div className={styles.api_box}>
+                <span>API: <strong>{settings.api_enabled ? "ON" : "OFF"}</strong></span>
+                <form action={toggleApi}>
+                <input type="submit" value={settings.api_enabled ? "Turn API off" : "Turn API on"} />
+                </form>
+                <Link href="/coordinator/settings">API details</Link>
+            </div>
+            </div>
 
             {pending.length === 0 && <p>There are no pending requests.</p>}
 

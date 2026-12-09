@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Campus Equipment Loans
 
-## Getting Started
+A web app for borrowing AV gear and other equipment from the campus depot.
+Built with Next.js (App Router), TypeScript and SQLite.
 
-First, run the development server:
+- **Requesters** request equipment and track their request (no account needed)
+- **Coordinators** approve or deny requests
+- **Depot Staff** mark equipment as picked up and returned
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## How to run it
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+You need Node.js 20 or newer.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install the packages:
+   ```bash
+   npm install
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. Make sure there is a `.env` file in the project folder with:
+   ```
+   NEXTAUTH_SECRET=any-long-random-text
+   NEXTAUTH_URL=http://localhost:3000
+   ```
 
-## Learn More
+3. Create the database and sample data:
+   ```bash
+   node setup.js
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+4. Start the app:
+   ```bash
+   npm run dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+5. Open http://localhost:3000
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Running `node setup.js` again resets the database back to the sample data.
 
-## Deploy on Vercel
+## Test logins
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Role        | Email                          | Password   |
+|-------------|--------------------------------|------------|
+| Coordinator | coordinator@mohawkcollege.ca   | coord123   |
+| Depot Staff | depot@mohawkcollege.ca         | depot123   |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Pages
+
+| Page                    | Who            |
+|-------------------------|----------------|
+| `/`                     | Everyone       |
+| `/equipment`            | Everyone       |
+| `/request`              | Everyone       |
+| `/track/[code]`         | Everyone       |
+| `/login`                | Staff          |
+| `/coordinator`          | Coordinator    |
+| `/coordinator/settings` | Coordinator    |
+| `/depot`                | Depot Staff    |
+
+## API
+
+Read-only endpoints. The Coordinator can turn them on or off from the Coordinator page.
+
+- `GET /api/equipment` - all equipment
+- `GET /api/equipment/search?name=mic` - search by name
+- `GET /api/equipment/search?category=Audio-Visual` - filter by category
+
+When the API is turned off, both return status `503`.

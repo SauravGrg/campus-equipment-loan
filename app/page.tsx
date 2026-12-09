@@ -1,31 +1,32 @@
 import Link from "next/link";
 import { findRequest } from "@/components/actions";
+import LoginForm from "@/components/LoginForm";
+import styles from "./styles.module.css";
 
 export default function HomePage()
 {
   return (
-    <div>
-      <h1>Campus AV &amp; Equipment Loans</h1>
-      <p>Borrow AV gear, laptop carts and other equipment from the Mohawk College depot.</p>
+    <div className={styles.columns}>
+      <section className={styles.column}>
+        <h2>Borrow equipment</h2>
+        <p className={styles.muted}>No account needed.</p>
+        <ul>
+          <li><Link href="/request">Request equipment</Link></li>
+          <li><Link href="/equipment">See what's available</Link></li>
+        </ul>
 
-      <h2>Borrow equipment</h2>
-      <ul>
-        <li><Link href="/equipment">See what equipment is available</Link></li>
-        <li><Link href="/request">Request equipment</Link> (no account needed)</li>
-      </ul>
+        <form action={findRequest}>
+          <label htmlFor="code">Check a request (tracking code)</label><br />
+          <input type="text" name="code" id="code" placeholder="EQ-XXXXXX" required />&nbsp;
+          <input type="submit" value="Check" />
+        </form>
+      </section>
 
-      <h2>Check your request</h2>
-      <form action={findRequest}>
-        <label htmlFor="code">Tracking code:</label>&nbsp;
-        <input type="text" name="code" id="code" placeholder="EQ-XXXXXX" required />&nbsp;
-        <input type="submit" value="Check status" />
-      </form>
-
-      <h2>Staff</h2>
-      <ul>
-        <li><Link href="/coordinator">Coordinator: review requests</Link></li>
-        <li><Link href="/depot">Depot Staff: pickups and returns</Link></li>
-      </ul>
+      <section className={`${styles.column} ${styles.staff_column}`}>
+        <h2>Staff login</h2>
+        <p className={styles.muted}>Coordinators and Depot Staff.</p>
+        <LoginForm />
+      </section>
     </div>
   );
 }

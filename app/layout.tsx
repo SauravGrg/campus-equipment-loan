@@ -13,8 +13,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en">
       <body>
         <SessionWrapper>
-          <NavBar />
-          {children}
+          <div className="page">
+            <NavBar />
+            <main>{children}</main>
+          </div>
         </SessionWrapper>
       </body>
     </html>

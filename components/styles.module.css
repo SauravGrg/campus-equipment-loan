@@ -1,20 +1,86 @@
-.equipment_table td, .equipment_table th {
-  border: 1px solid gray;
-  padding: 5px;
-}
-
+/* Equipment table */
 .equipment_table {
   border-collapse: collapse;
+  width: 100%;
 }
 
-/* Navigation bar */
+.equipment_table th {
+  text-align: left;
+  border-bottom: 1px solid #000000;
+  padding: 6px 8px;
+}
+
+.equipment_table td {
+  border-bottom: 1px solid #dddddd;
+  padding: 6px 8px;
+}
+
+/* Header and navigation bar */
+.header {
+  border-bottom: 1px solid #cccccc;
+  padding-bottom: 12px;
+}
+
+.site_name {
+  font-size: 22px;
+  font-weight: bold;
+  color: #000000;
+  text-decoration: none;
+}
+
 .nav ul {
   list-style: none;
   display: flex;
+  flex-wrap: wrap;
   gap: 20px;
-  padding: 10px 0;
+  padding: 0;
+  margin: 8px 0 0;
 }
 
 .active {
-  color: red;
+  font-weight: bold;
+  color: #000000;
+}
+
+/* Centre the number columns */
+.equipment_table .center {
+  text-align: center;
+}
+
+/* Request form: labels in one column, fields lined up in the next */
+.form_row {
+  display: grid;
+  grid-template-columns: 140px 320px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.form_row label {
+  margin: 0;
+}
+
+/* Every field the same width so they line up */
+.form_row input, .form_row select, .form_row textarea {
+  width: 100%;
+}
+
+/* The submit button keeps its normal size */
+.form_row input[type="submit"] {
+  width: auto;
+  justify-self: start;
+}
+
+/* On a phone, put each label above its field */
+@media (max-width: 520px) {
+  .form_row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+/* Login form boxes: wide enough to see the whole email */
+.login_input {
+  width: 340px;
+  max-width: 100%;
 }

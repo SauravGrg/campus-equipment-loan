@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { createRequest } from './actions';
 import { Equipment, LoanRequestInput } from '@/lib/types';
+import styles from './styles.module.css';
 
 interface RequestFormProps {
     equipment: Equipment[];
@@ -133,46 +134,68 @@ export function RequestForm({ equipment }: RequestFormProps) {
     return (
         <div>
             {successMessage}
-            <form onSubmit={(e) => {e.preventDefault(); handleSubmit();}}>
-                <label htmlFor="name">Your name:</label> &nbsp;
-                <input id="name" type="text" value={name} onChange={ (e) => setName(e.target.value)} /> <br /> <br />
-                
-                <label htmlFor="email">Email:</label> &nbsp;
-                <input id="email" type="text" value={email} onChange={ (e) => setEmail(e.target.value)} /> <br /> <br />
+                  <form onSubmit={ (e) => { e.preventDefault(); handleSubmit(); } }>
+        <div className={styles.form_row}>
+          <label htmlFor="name">Your name:</label>
+          <input id="name" type="text" value={name}
+                 onChange={ (e) => setName(e.target.value) } />
+        </div>
 
-                <label htmlFor="department">Department:</label> &nbsp;
-                <select id="department" value={department} onChange={ (e) => setDepartment(e.target.value) }>
-                    <option value="">-- Select --</option>
-                    {departments.map( dept => <option key={dept} value={dept}>{dept}</option>)}
-                </select> <br /> <br />
+        <div className={styles.form_row}>
+          <label htmlFor="email">Email:</label>
+          <input id="email" type="text" value={email}
+                 onChange={ (e) => setEmail(e.target.value) } />
+        </div>
 
-                <label htmlFor="equipment">Item:</label> &nbsp;
-                <select id="equipment" value={equipmentId}
-                        onChange={ (e) => setEquipmentId(e.target.value) }>
-                <option value="">-- Select --</option>
-                {equipment.map( item =>
-                    <option key={item.id} value={item.id}>{item.name} ({item.total_quantity} total)</option>
-                )}
-                </select> <br /> <br />
+        <div className={styles.form_row}>
+          <label htmlFor="department">Department:</label>
+          <select id="department" value={department}
+                  onChange={ (e) => setDepartment(e.target.value) }>
+            <option value="">-- Select --</option>
+            {departments.map( dept => <option key={dept} value={dept}>{dept}</option> )}
+          </select>
+        </div>
 
-                <label htmlFor="quantity">Quantity:</label> &nbsp;
-                <input id="quantity" type="number" value={quantity}
-                    onChange={ (e) => setQuantity(e.target.value) } /> <br /> <br />
+        <div className={styles.form_row}>
+          <label htmlFor="equipment">Item:</label>
+          <select id="equipment" value={equipmentId}
+                  onChange={ (e) => setEquipmentId(e.target.value) }>
+            <option value="">-- Select --</option>
+            {equipment.map( item =>
+              <option key={item.id} value={item.id}>{item.name} ({item.total_quantity} total)</option>
+            )}
+          </select>
+        </div>
 
-                <label htmlFor="start_date">Start date:</label> &nbsp;
-                <input id="start_date" type="date" value={startDate}
-                    onChange={ (e) => setStartDate(e.target.value) } /> <br /> <br />
+        <div className={styles.form_row}>
+          <label htmlFor="quantity">Quantity:</label>
+          <input id="quantity" type="number" value={quantity}
+                 onChange={ (e) => setQuantity(e.target.value) } />
+        </div>
 
-                <label htmlFor="end_date">Return date:</label> &nbsp;
-                <input id="end_date" type="date" value={endDate}
-                    onChange={ (e) => setEndDate(e.target.value) } /> <br /> <br />
+        <div className={styles.form_row}>
+          <label htmlFor="start_date">Start date:</label>
+          <input id="start_date" type="date" value={startDate}
+                 onChange={ (e) => setStartDate(e.target.value) } />
+        </div>
 
-                <label htmlFor="purpose">What is it for?</label> <br />
-                <textarea id="purpose" rows={3} cols={40} value={purpose}
-                        onChange={ (e) => setPurpose(e.target.value) } /> <br /> <br />
+        <div className={styles.form_row}>
+          <label htmlFor="end_date">Return date:</label>
+          <input id="end_date" type="date" value={endDate}
+                 onChange={ (e) => setEndDate(e.target.value) } />
+        </div>
 
-                <input type="submit" value="Submit request" />
-            </form>
+        <div className={styles.form_row}>
+          <label htmlFor="purpose">What is it for?</label>
+          <textarea id="purpose" rows={3} value={purpose}
+                    onChange={ (e) => setPurpose(e.target.value) } />
+        </div>
+
+        <div className={styles.form_row}>
+          <span></span>
+          <input type="submit" value="Submit request" />
+        </div>
+      </form>
             {validationErrors}
         </div>
     )

@@ -1,0 +1,32 @@
+/* Home page: two columns (borrowers | staff) */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  margin-top: 24px;
+}
+
+.column {
+  flex: 1;
+  min-width: 280px;
+}
+
+/* Thin line between the two columns */
+.staff_column {
+  border-left: 1px solid #cccccc;
+  padding-left: 40px;
+}
+
+.muted {
+  color: #444444;
+}
+
+/* On a phone the columns stack, so use a line on top instead of on the left */
+@media (max-width: 640px) {
+  .staff_column {
+    border-left: none;
+    padding-left: 0;
+    border-top: 1px solid #cccccc;
+    padding-top: 8px;
+  }
+}

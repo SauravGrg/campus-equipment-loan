@@ -1,14 +1,43 @@
-.requests_table td, .requests_table th {
-  border: 1px solid gray;
-  padding: 5px;
+.requests_table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.requests_table th {
+  text-align: left;
+  border-bottom: 1px solid #000000;
+  padding: 6px 8px;
+}
+
+.requests_table td {
+  border-bottom: 1px solid #dddddd;
+  padding: 6px 8px;
   vertical-align: top;
 }
 
-.requests_table {
-  border-collapse: collapse;
+.warning {
+  color: #9a3412;
+  font-weight: bold;
 }
 
-.warning {
-  color: orange;
-  font-weight: bold;
+/* Keep the note boxes small so the table fits */
+.requests_table input[type="text"] {
+  width: 260px;
+}
+
+/* Heading on the left, API switch on the right */
+.top_row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.api_box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
 }
