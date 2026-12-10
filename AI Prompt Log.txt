@@ -1,0 +1,126 @@
+# AI Prompt Log – Project #2: Campus AV & Equipment Loans
+
+AI tool used: Claude
+Student: Saurav Gurung
+
+Project #2: Campus AV & Equipment Loans - AI Log
+AI Tool Used: Claude (Anthropic)
+
+How I Used AI
+Throughout this project, I used AI as a learning guide and debugging collaborator. I first read the brief and the 
+two process documents myself, then broke the work into small milestones following the build order in the brief. For 
+every piece of guidance, I created or edited the files myself, asked for explanations of anything I didn't understand, 
+tested each page in the browser and terminal, and debugged the errors that came up during testing.
+
+1. Understanding the Brief & Process Documents
+Prompt: After reviewing the materials myself, I provided the AI with the assignment brief, equipment_loan_tracker.xlsx 
+and how_equipment_loans_currently_work.docx, and asked it to summarize the project scope, the three user roles and the 
+technical requirements, and to identify any inconsistencies in the existing data, without generating code at this stage.
+
+What I did afterward: Compared its summary with my own understanding. Noted the problems in the spreadsheet: the Status 
+column mixed the request state, the denial reason and lateness ("Denied - no stock", "Returned late"), dates were in 
+different formats, quantities were written inside item names ("2x Wireless Mic"), and there was no requester email. 
+Decided on one equipment type per request with a separate quantity.
+
+2. Project Setup & Configuration
+Prompt: Requested step-by-step instructions for scaffolding a Next.js App Router project, and asked the AI to 
+explain each create-next-app option (TypeScript, ESLint, Tailwind, src directory, Turbopack) so I could choose a minimal configuration that meets the brief.
+
+What I did afterward: Created the project with TypeScript 
+(required by the brief), App Router, no ESLint and no Tailwind to keep it simple. Added --webpack to the dev and 
+build scripts in package.json, since the project uses native modules (sqlite3 and bcrypt), and removed cacheComponents 
+from next.config.ts so export const revalidate could be used for time-based revalidation. Made the first commit.
+
+3. Cleaning the Data & Writing setup.js
+Prompt: Asked the AI to propose a normalized schema for the spreadsheet data (separating request status, denial reasons 
+and lateness, standardizing dates, and extracting quantities from item names), and to implement a setup script using sqlite3, 
+the sqlite wrapper and bcrypt that creates the tables and seeds the test accounts, equipment and cleaned-up spreadsheet rows.
+
+What I did afterward: Created setup.js with four tables (users, equipment, loan_requests, settings), two hashed test accounts, 
+8 equipment items and all 18 spreadsheet rows cleaned up. The first version used a loop I didn't understand, so I asked what it did and had it rewritten with one db.run insert per row, then shortened by storing the INSERT text in a variable. Asked to add NOT NULL back to the required columns. Ran node setup.js and checked the rows. I had accidentally committed equipment.db, so I added *.db to .gitignore and ran git rm --cached equipment.db.
+
+4. Database Helper & Shared Types
+Prompt: Asked the AI to explain the purpose of a shared database helper (lib/db.ts) and a shared types module (lib/types.ts), 
+and to define the loan request fields once as a TypeScript type to be reused across the application, as required by the brief.
+
+What I did afterward: Created lib/db.ts with an openDB() function, written once instead of repeated in every file, and 
+lib/types.ts with the LoanRequest interface, a LoanStatus union type and an Equipment interface. Used Pick<> to make 
+LoanRequestInput from LoanRequest, so the loan request fields are only defined once as the brief requires.
+
+5. Equipment Page & Debugging the Table CSS
+Prompt: Requested a public equipment listing page using static generation with time-based revalidation, with the table 
+extracted into a reusable EquipmentTable component whose props are typed through an interface, and an "available now" 
+count calculated from items currently picked up. 
+
+What I did afterward: Built app/equipment/page.tsx with export const 
+revalidate = 60 and components/EquipmentTable.tsx with an EquipmentTableProps interface. When testing, the columns didn't 
+line up: I had left out the description <td>, so every number shifted one column left. Added it back. The borders still 
+didn't show; using DevTools I saw the <table> had no class, and found I had put the CSS in a misspelled file 
+(app/equipment/styles.moudles.css) instead of components/styles.module.css. Moved the CSS and deleted the wrong file.
+
+6. Request Form & Validation
+Prompt: Requested a client-side request form with at least five distinct validation checks and a createRequest server 
+action that saves the request and returns a unique tracking code. I then asked the AI to simplify the TypeScript by removing 
+the React.FormEvent and Promise<string> annotations, which I found unclear. 
+
+What I did afterward: Built components/RequestForm.tsx 
+with 8 checks (name, email format, department, item, quantity within stock, start date not in the past, return date after 
+start, purpose length). To remove the FormEvent type, e.preventDefault() was moved into the onSubmit arrow function. While 
+copying, I made two bugs: useState("") for errors instead of useState<string[]>([]), and I never rendered {validationErrors}. 
+Fixed both. Tested an empty form (7 errors), bad values, and a valid request (got EQ-QB75WA), then checked it was saved with a 
+sqlite3 query in the terminal.
+
+7. Tracking Page & SQL Typo
+Prompt: Asked the AI to implement a public status lookup at /track/[code] using a dynamic route segment, generateStaticParams 
+for the ten most recent requests, and Next.js 16's asynchronous params, displaying the status in plain language along 
+with any decision note and an overdue warning.
+
+What I did afterward: Built app/track/[code]/page.tsx with await params and generateStaticParams for the 10 most recent requests. The page crashed with "SQLITE_ERROR: no such table: loan_request". I had missed the "s" in loan_requests in my first query. Fixed it and tested EQ-1004 (denied with reason), EQ-1013 (overdue), EQ-1003 (returned) and EQ-NOPE (not found).
+
+8. Coordinator Page & Conflict Warning
+Prompt: Requested a Coordinator page listing pending requests with Approve and Deny actions implemented as bound server 
+actions, a required reason for denials, and a conflict indicator that compares requested dates and quantities against 
+existing approved or picked-up bookings without making the decision automatically.
+
+What I did afterward: Built app/coordinator/page.tsx with a Conflicts column and approveRequest/denyRequest in components/actions.ts, with revalidatePath for the Coordinator, Depot and tracking pages. My copy failed with "Cannot find name 'styles'" because I had left out the CSS import. Fixed it, then tested denying with an empty reason (blocked by required), denying with a reason, and approving, and checked the tracking pages updated.
+
+9. Depot Page & Missing Quote in SQL
+Prompt: Requested a Depot Staff page with "Mark picked up" and "Mark returned" actions that enforce the correct status order, 
+and asked how to use on-demand revalidation so the equipment page and tracking pages reflect each change without a manual refresh.
+
+What I did afterward: Built app/depot/page.tsx and the markPickedUp/markReturned actions, adding revalidatePath('/equipment') so availability updates immediately. The page crashed with "SQLITE_ERROR: unrecognized token: 'approved". I had missed the closing quote in WHERE status = 'approved'. Fixed it, then tested picking up EQ-1014 (projector count went from 2 to 1) and returning EQ-1002 (microphones went from 0 to 2).
+
+10. API Routes, On/Off Switch & Folder Mistakes
+Prompt: Asked the AI to explain the purpose of the read-only API in practical terms, then requested two route handlers 
+(a full equipment collection and a name/category filter), plus a Coordinator-controlled setting, stored in a single-row table, 
+that makes both routes return an error when disabled.
+
+What I did afterward: Created lib/settings.ts with getSettings() (from the brief's hint), app/api/equipment/route.ts, 
+app/api/equipment/search/route.ts and a toggleApi action. Testing showed several mistakes on my side: I saved settings 
+as .js so the TypeScript failed to compile, I put the route.ts files inside app/equipment which broke /equipment with a 
+404, and I named the settings page pages.tsx. Renamed and moved the files into app/api/equipment, then tested 200 
+responses with the API on and 503 "This endpoint is currently disabled" with it off.
+
+11. Staff Login with Roles
+Prompt: Requested role-based authentication using next-auth v4 with a credentials login, with each user's role carried from 
+the database into the JWT and session, guard checks on the Coordinator, settings and Depot pages, and matching role checks 
+inside the server actions so each role can only perform its own actions.
+
+What I did afterward: Installed next-auth@4 and created lib/auth.js (authOptions with CredentialsProvider, bcrypt.compare, and jwt/session callbacks for the role), app/api/auth/[...nextauth]/route.js, app/SessionWrapper.js, the login page and an AccessDenied component. The build refused route.js exporting authOptions in Next.js 16.4, so authOptions moved to lib/auth.js. I first put [...nextauth] inside api/equipment (404) and then directly inside api (400), and fixed it by creating api/auth. I also pasted the wrong check into toggleApi and forgot the guard in denyRequest. Fixed both, then tested each role: Depot Staff blocked from /coordinator, the Coordinator blocked from /depot, and a wrong password showing "Invalid login".
+
+12. Design Changes
+Prompt: Asked for several simple, clean front-end design options that make it obvious where borrowers and staff should go, 
+then requested even more minimal variations. After selecting one, I requested specific refinements: full-width layout, a 
+grid-aligned request form, centred numeric columns, the API switch placed beside the Coordinator table, and wider input fields.
+
+What I did afterward: Chose a plain two-column home page (borrowers on the left, staff login on the right) because it is 
+clean and easy to navigate. Moved the login form into components/LoginForm.js so the home page and /login share it, and 
+asked for more changes: full width pages, a lined-up request form using a grid, centred Total/Available columns, the 
+API switch beside the Coordinator table, and wider note and login boxes. The login boxes didn't change at first because 
+I had added the class but not the .login_input CSS rule. Added it and confirmed in the browser.
+
+13. Final Testing, README & Build
+Prompt: Requested a complete checklist of every requirement in the brief to verify my work, a clear explanation of static 
+generation with time-based revalidation, and a concise README covering setup steps, environment variables and test accounts.
+
+What I did afterward: Went through each requirement, then tested the full lifecycle (submit, approve, pick up, return, check status) after resetting with node setup.js. VS Code showed a "Cannot find module '@/lib/auth'" warning, so I ran npm run build, which finished with no type errors and confirmed ○ /equipment revalidating every 1m and ● /track/[code] pages prerendered with generateStaticParams. Replaced the default README with setup steps and the test logins, and committed each milestone as I went.
